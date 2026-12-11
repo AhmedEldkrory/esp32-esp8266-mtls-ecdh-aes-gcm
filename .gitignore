@@ -1,0 +1,40 @@
+# Local network configuration and generated credentials
+network_config.h
+*_credentials.h
+*.key
+*.pem
+*.p12
+*.pfx
+*.csr
+*.crt
+*.der
+*.srl
+*.secret
+credentials/
+local_credentials/
+server_credentials/
+app_credentials/
+
+# Environment files (keep only intentionally public examples)
+.env
+.env.*
+!.env.example
+
+# Generated and local artifacts
+build/
+.pio/
+cmake-build-*/
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.d
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
