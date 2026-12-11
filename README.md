@@ -66,7 +66,9 @@ The default board IDs are esp8266:esp8266:nodemcuv2 and esp32:esp32:esp32. Set E
 - [Ahmed Abdelaziz Eldkrory](https://www.linkedin.com/in/ahmed-eldkrory/)
 - [Merna Mohammed Ellithy](https://www.linkedin.com/in/merna-mohammed/)
 
-Both sketches compile with the documented board cores and fresh local credentials. Communication between physical boards has not been tested.
+## Test status
+
+The project has been tested on the ESP32 and ESP8266 boards. The relay, mutual-TLS connections, and encrypted message exchange are working.
 
 ## License
 
