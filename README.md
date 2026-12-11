@@ -1,54 +1,73 @@
-# Mutual TLS and ECDH-Derived AES-256-GCM Messaging for ESP32-ESP8266
+# Secure ESP Relay
 
-A lab prototype for messaging between ESP32 and ESP8266 boards through a Python relay. Mutual TLS authenticates each board to the relay; the boards encrypt application messages separately so the relay forwards ciphertext without seeing plaintext.
+An ESP32 and an ESP8266 exchange text messages through a small Python relay. The boards connect over Wi-Fi and authenticate the relay with mutual TLS. They encrypt message contents separately, so the relay forwards ciphertext.
 
-## Architecture
+## How it works
 
-- TCP over Wi-Fi; the relay listens on port 8080.
-- Mutual TLS uses server and client certificates, with the relay checking device identity.
-- P-256 ECDH and HKDF-SHA-256 derive directional keys for AES-256-GCM messages.
-- The relay routes encrypted frames between authenticated device connections.
-- Application keys are provisioned in firmware for this demonstration. This is not a production key-management design.
+- Each board connects to the relay on TCP port 8080 using a device certificate.
+- The boards use P-256 ECDH and HKDF-SHA-256 to derive directional AES-256-GCM keys.
+- The relay routes encrypted frames between the boards. It can see connection details and traffic size, but not the message text.
 
-## Hardware and software
+This is a lab prototype. Application keys are provisioned in firmware, and the relay keeps connections in memory.
 
-The system uses one ESP32 board, one ESP8266 board, a Wi-Fi access point, and a computer running the Python relay. Each board connects over Wi-Fi and uses USB for power, serial I/O, and uploads. No TX/RX wiring between boards is required.
+## Hardware
 
-Requirements: Python 3, OpenSSL, arduino-cli, the ESP32 and ESP8266 Arduino cores, and Rhys Weatherley’s Crypto Arduino library (version 0.4.0 was used).
+- ESP32 development board
+- ESP8266 development board
+- Wi-Fi access point
+- Computer to run the relay and upload firmware
 
-## Configuration
+Both boards use Wi-Fi to communicate. Connect each to the computer by USB for power, serial input, and firmware upload. No TX/RX connection between boards is used.
 
-Copy `network_config.h.example` to `ESP32_Relay/network_config.h` and `ESP8266_Relay/network_config.h`. Set your own Wi-Fi name, password, and relay host. Keep these local files out of Git.
+## Requirements
 
-Generate fresh local certificates and firmware headers using a hostname or IP the boards can reach:
+Python 3, OpenSSL, arduino-cli, the ESP32 and ESP8266 Arduino cores, and the Crypto Arduino library. The project was built with Crypto 0.4.0.
 
-```sh
+## Setup
+
+Copy network_config.h.example to ESP32_Relay/network_config.h and ESP8266_Relay/network_config.h. Set your Wi-Fi name, password, and the relay address. These local files are ignored by Git.
+
+Generate fresh local certificates and firmware headers. Use the hostname or IP address that the boards will use to reach the relay.
+
+~~~sh
 python3 scripts/provision_demo.py --relay-host 192.0.2.10
 cp network_config.h.example ESP32_Relay/network_config.h
 cp network_config.h.example ESP8266_Relay/network_config.h
-```
+~~~
 
-The script creates local certificates and generated headers. Never commit private keys, certificates with private keys, Wi-Fi credentials, or generated credential headers.
+The provisioning script creates certificates and private keys locally. Do not commit those files or the generated device credential headers.
 
-## Run and upload
+## Run
 
-Start the relay with `./start_server.sh`; use `./start_server_readable.sh` for ciphertext logging. After provisioning, connect both boards and run `./upload_all.sh`. The defaults are `esp8266:esp8266:nodemcuv2` and `esp32:esp32:esp32`; set `ESP8266_FQBN` and `ESP32_FQBN` to match other board models. `capture_tls.sh` captures TCP port 8080 using sudo tcpdump.
+Start the relay:
 
-## Technical report
+~~~sh
+./start_server.sh
+~~~
 
-See [Project_Final_Report.pdf](Project_Final_Report.pdf) for the technical background, architecture, implementation details, evidence, and evaluation limitations.
+Connect both boards to Wi-Fi, then build and upload them:
 
-## Contributors
+~~~sh
+./upload_all.sh
+~~~
 
-- [Ahmed Abdelaziz Eldkrory](https://www.linkedin.com/in/ahmed-eldkrory/) — maintainer and repository owner.
-- [Merna Mohammed Ellithy](https://www.linkedin.com/in/merna-mohammed/) — contributor.
+The default board IDs are esp8266:esp8266:nodemcuv2 and esp32:esp32:esp32. Set ESP8266_FQBN or ESP32_FQBN to use different boards. The readable relay logger is available with start_server_readable.sh.
 
-## Validation and limitations
+## Project files
 
-Both firmware sketches compile with ESP8266 core 3.1.2 and ESP32 core 3.3.12, using Crypto 0.4.0 and fresh local credentials. Python and shell syntax checks pass. Physical two-board communication, NTP availability, and relay operation have not been tested.
+- ESP32_Relay and ESP8266_Relay contain the board sketches and crypto helper.
+- server.py runs the relay; server_readable.py logs routed ciphertext.
+- scripts/provision_demo.py creates local test credentials.
+- Project_Final_Report.pdf contains the project report.
+- SECURITY.md explains how to handle security issues.
 
-The relay is an in-memory forwarder without durable queues or a revocation service. The application layer has no forward secrecy or persistent replay state across reboots. Treat relay logs as sensitive operational data.
+## Team
+
+- [Ahmed Abdelaziz Eldkrory](https://www.linkedin.com/in/ahmed-eldkrory/)
+- [Merna Mohammed Ellithy](https://www.linkedin.com/in/merna-mohammed/)
+
+Both sketches compile with the documented board cores and fresh local credentials. Communication between physical boards has not been tested.
 
 ## License
 
-No license is included. Choose one only after confirming the project’s ownership and reuse terms.
+See [LICENSE](LICENSE).
